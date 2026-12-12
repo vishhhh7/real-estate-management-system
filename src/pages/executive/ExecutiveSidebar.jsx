@@ -6,6 +6,7 @@ import {
   UserPlus,
   UserCircle,
   Building2,
+  LogOut,
 } from "lucide-react";
 
 function ExecutiveSidebar() {
@@ -20,6 +21,11 @@ function ExecutiveSidebar() {
     },
     { name: "Profile", path: "/executive/profile", icon: UserCircle },
   ];
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  }
 
   return (
     <aside className="executive-sidebar">
@@ -52,11 +58,10 @@ function ExecutiveSidebar() {
           );
         })}
       </nav>
-
-      <div className="sidebar-bottom">
-        <p>Real Estate CRM</p>
-        <span>Executive Panel</span>
-      </div>
+      <button onClick={logout} className="logout-btn">
+        <LogOut size={18} />
+        Logout
+      </button>
     </aside>
   );
 }

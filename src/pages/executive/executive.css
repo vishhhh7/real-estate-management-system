@@ -705,3 +705,30 @@ td {
     width: 100%;
   }
 }
+
+.executive-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 30px);
+  margin: auto 15px 20px;
+  padding: 12px 16px;
+  background: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.logout-btn:hover {
+  background: #b91c1c;
+}

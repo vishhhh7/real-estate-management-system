@@ -1,34 +1,53 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
+import ProtectedRoute from "./ProtectedRoute";
 
+// Admin
 import AdminDashboard from "../pages/admin/AdminDashboard";
+
+// Executive
 import ExecutiveDashboard from "../pages/executive/ExecutiveDashboard";
-import InsideSalesDashboard from "../pages/inside-sales/InsideSalesDashboard";
-import OutsideSalesDashboard from "../pages/outside-sales/OutsideSalesDashboard";
 import ExecutiveLayout from "../pages/executive/ExecutiveLayout";
 import Employees from "../pages/executive/Employees";
 import Customers from "../pages/executive/Customers";
 import AssignCustomers from "../pages/executive/AssignCustomers";
 import Profile from "../pages/executive/Profile";
 
-import ProtectedRoute from "./ProtectedRoute";
+// Inside Sales
+import InsideSalesLayout from "../pages/inside-sales/InsideSalesLayout";
+import {
+  InsideSalesDashboard,
+  InsideSalesCustomers,
+  InsideSalesVisits,
+  InsideSalesProfile,
+} from "../pages/inside-sales/InsideSalesPages";
+
+// Outside Sales
+import OutsideSalesLayout from "../pages/outside-sales/OutsideSalesLayout";
+import {
+  OutsideSalesDashboard,
+  OutsideSalesVisits,
+  OutsideSalesHistory,
+  OutsideSalesProfile,
+} from "../pages/outside-sales/OutsideSalesPages";
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="*" element={<Login />} />
 
+        {/* ADMIN ROUTES */}
+        {/* ADMIN ROUTES */}
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route path="/admin" element={<AdminDashboard />} />
         </Route>
 
-        <Route
-          path="/executive"
-          element={<ProtectedRoute allowedRole="executive" />}
-        >
-          <Route element={<ExecutiveLayout />}>
+        {/* EXECUTIVE ROUTES */}
+        <Route element={<ProtectedRoute allowedRole="executive" />}>
+          <Route path="/executive" element={<ExecutiveLayout />}>
             <Route index element={<ExecutiveDashboard />} />
             <Route path="employees" element={<Employees />} />
             <Route path="customers" element={<Customers />} />
@@ -37,15 +56,25 @@ function AppRoutes() {
           </Route>
         </Route>
 
+        {/* INSIDE SALES ROUTES */}
         <Route element={<ProtectedRoute allowedRole="inside-sales" />}>
-          <Route path="/inside-sales" element={<InsideSalesDashboard />} />
+          <Route path="/inside-sales" element={<InsideSalesLayout />}>
+            <Route index element={<InsideSalesDashboard />} />
+            <Route path="customers" element={<InsideSalesCustomers />} />
+            <Route path="visits" element={<InsideSalesVisits />} />
+            <Route path="profile" element={<InsideSalesProfile />} />
+          </Route>
         </Route>
 
+        {/* OUTSIDE SALES ROUTES */}
         <Route element={<ProtectedRoute allowedRole="outside-sales" />}>
-          <Route path="/outside-sales" element={<OutsideSalesDashboard />} />
+          <Route path="/outside-sales" element={<OutsideSalesLayout />}>
+            <Route index element={<OutsideSalesDashboard />} />
+            <Route path="visits" element={<OutsideSalesVisits />} />
+            <Route path="history" element={<OutsideSalesHistory />} />
+            <Route path="profile" element={<OutsideSalesProfile />} />
+          </Route>
         </Route>
-
-        <Route path="*" element={<Login />} />
       </Routes>
     </BrowserRouter>
   );
