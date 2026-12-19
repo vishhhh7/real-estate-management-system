@@ -58,7 +58,7 @@ function ExecutiveSidebar() {
           );
         })}
       </nav>
-      <button onClick={logout} className="logout-btn">
+      <button onClick={logout} className="inside-logout">
         <LogOut size={18} />
         Logout
       </button>

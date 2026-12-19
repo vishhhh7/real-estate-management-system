@@ -1,45 +1,45 @@
-import { useState } from "react";
-import { Plus, Search, Users } from "lucide-react";
-import { getEmployees, saveEmployees } from "./executiveStore";
+import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
+import { apiRequest } from "../../services/api";
 
 function Employees() {
-  const [employees, setEmployees] = useState(getEmployees());
+  const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    position: "Inside Sales",
-  });
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
+        const data = await apiRequest("/employees/executive");
 
-  function handleSubmit(e) {
-    e.preventDefault();
+        const employeeList = (data.employees || [])
+          .filter(
+            (employee) =>
+              employee.role === "Inside Sales" ||
+              employee.role === "Outside Sales",
+          )
+          .map((employee) => ({
+            id: employee._id,
+            name: employee.name,
+            email: employee.email,
+            phone: employee.phone,
+            position: employee.role,
+          }));
 
-    const newEmployee = {
-      id: Date.now(),
-      ...form,
+        setEmployees(employeeList);
+      } catch (err) {
+        setError(err.message || "Failed to fetch employees.");
+      } finally {
+        setLoading(false);
+      }
     };
 
-    const updated = [...employees, newEmployee];
-
-    setEmployees(updated);
-    saveEmployees(updated);
-
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      position: "Inside Sales",
-    });
-
-    setShowForm(false);
-  }
+    fetchEmployees();
+  }, []);
 
   const filteredEmployees = employees.filter((employee) =>
     `${employee.name} ${employee.email} ${employee.position}`
@@ -52,89 +52,9 @@ function Employees() {
       <div className="page-heading">
         <div>
           <h1>Employees</h1>
-          <p>Add and manage employees.</p>
+          <p>View and manage your team members.</p>
         </div>
-
-        <button
-          className="primary-button"
-          onClick={() => setShowForm(!showForm)}
-        >
-          <Plus size={18} />
-          Add Employee
-        </button>
       </div>
-
-      {showForm && (
-        <section className="content-card form-card">
-          <h3>Add New Employee</h3>
-
-          <form onSubmit={handleSubmit} className="data-form">
-            <div className="form-grid">
-              <label>
-                Full Name
-                <input
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Enter employee name"
-                  required
-                />
-              </label>
-
-              <label>
-                Email Address
-                <input
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="Enter email"
-                  required
-                />
-              </label>
-
-              <label>
-                Phone Number
-                <input
-                  type="tel"
-                  name="phone"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="Enter phone number"
-                  pattern="[0-9]{10}"
-                  title="Enter a 10-digit phone number"
-                  required
-                />
-              </label>
-
-              <label>
-                Position
-                <select
-                  name="position"
-                  value={form.position}
-                  onChange={handleChange}
-                >
-                  <option value="Inside Sales">Inside Sales</option>
-                  <option value="Outside Sales">Outside Sales</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => setShowForm(false)}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="primary-button">
-                Save Employee
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
 
       <section className="content-card">
         <div className="list-toolbar">
@@ -153,7 +73,11 @@ function Employees() {
           </div>
         </div>
 
-        {filteredEmployees.length === 0 ? (
+        {loading ? (
+          <p className="empty-state">Loading employees...</p>
+        ) : error ? (
+          <p className="empty-state">Error: {error}</p>
+        ) : filteredEmployees.length === 0 ? (
           <p className="empty-state">No matching employees found.</p>
         ) : (
           <div className="table-wrapper">
@@ -178,10 +102,13 @@ function Employees() {
                         <strong>{employee.name}</strong>
                       </div>
                     </td>
+
                     <td>{employee.phone}</td>
+
                     <td>
                       <span className="status-badge">{employee.position}</span>
                     </td>
+
                     <td>{employee.email}</td>
                   </tr>
                 ))}

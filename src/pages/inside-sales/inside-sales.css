@@ -244,9 +244,15 @@
 }
 
 .inside-table select {
-  padding: 7px;
+  padding: 9px 30px 9px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
+  background-color: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 13px;
+  min-width: 145px;
+  appearance: auto;
 }
 
 .inside-note {

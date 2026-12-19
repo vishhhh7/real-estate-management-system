@@ -72,7 +72,7 @@ function Login() {
     return <Navigate to={ROLE_REDIRECTS[storedUser.role]} replace />;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -81,24 +81,26 @@ function Login() {
       return;
     }
 
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    const user = loginUser(email.trim().toLowerCase(), password);
+      const result = await loginUser(email.trim().toLowerCase(), password);
 
-    if (!user) {
-      setError("Invalid email or password. Please try again.");
-      setLoading(false);
-      return;
-    }
+      localStorage.setItem("token", result.token);
+      localStorage.setItem("user", JSON.stringify(result.user));
 
-    localStorage.setItem("user", JSON.stringify(user));
+      const destination = ROLE_REDIRECTS[result.user.role];
 
-    const destination = ROLE_REDIRECTS[user.role];
-
-    if (destination) {
-      navigate(destination, { replace: true });
-    } else {
-      setError("Your account has an invalid role.");
+      if (destination) {
+        navigate(destination, { replace: true });
+      } else {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setError("Your account has an invalid role.");
+      }
+    } catch (error) {
+      setError(error.message || "Login failed. Please try again.");
+    } finally {
       setLoading(false);
     }
   };

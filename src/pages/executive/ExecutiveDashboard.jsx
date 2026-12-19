@@ -6,15 +6,33 @@ import {
   UserRoundPlus,
   ArrowUpRight,
 } from "lucide-react";
-import { getEmployees, getCustomers } from "./executiveStore";
+
+import { getExecutiveDashboardData } from "./executiveStore";
 
 function ExecutiveDashboard() {
   const [employees, setEmployees] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setEmployees(getEmployees());
-    setCustomers(getCustomers());
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getExecutiveDashboardData();
+
+        setEmployees(data.employees);
+        setCustomers(data.customers);
+      } catch (err) {
+        setError(err.message || "Failed to load dashboard data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
   }, []);
 
   const insideSales = employees.filter(
@@ -50,6 +68,18 @@ function ExecutiveDashboard() {
     },
   ];
 
+  if (loading) {
+    return <p className="empty-state">Loading dashboard data...</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="content-card">
+        <p className="empty-state">Error: {error}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="page-heading">
@@ -57,6 +87,7 @@ function ExecutiveDashboard() {
           <h1>Executive Dashboard</h1>
           <p>Welcome back! Here's your business overview.</p>
         </div>
+
         <span className="today-label">
           {new Date().toLocaleDateString("en-IN", {
             day: "2-digit",
@@ -108,6 +139,7 @@ function ExecutiveDashboard() {
                     <th>Email</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {employees
                     .slice(-5)
@@ -146,6 +178,7 @@ function ExecutiveDashboard() {
                   <div className="avatar">
                     {employee.name.charAt(0).toUpperCase()}
                   </div>
+
                   <div>
                     <strong>{employee.name}</strong>
                     <span>{employee.email}</span>
