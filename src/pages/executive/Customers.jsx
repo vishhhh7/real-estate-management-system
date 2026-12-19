@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { getCustomers, saveCustomers } from "./executiveStore";
+import { apiRequest } from "../../services/api";
 
 function Customers() {
-  const [customers, setCustomers] = useState(getCustomers());
+  const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [form, setForm] = useState({
     name: "",
@@ -14,32 +16,77 @@ function Customers() {
     property: "",
   });
 
+  async function fetchCustomers() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [customerData, assignmentData] = await Promise.all([
+        apiRequest("/customers"),
+        apiRequest("/customer-assignments"),
+      ]);
+
+      const assignedCustomerIds = new Set(
+        (assignmentData.assignments || []).map((assignment) =>
+          String(assignment.customer?._id || assignment.customer),
+        ),
+      );
+
+      const formattedCustomers = (customerData.customers || []).map(
+        (customer) => ({
+          id: customer._id,
+          name: customer.name,
+          email: customer.email || "",
+          phone: customer.phone || "",
+          property: customer.propertyType || "Not specified",
+          assignedTo: assignedCustomerIds.has(String(customer._id)),
+        }),
+      );
+
+      setCustomers(formattedCustomers);
+    } catch (err) {
+      setError(err.message || "Unable to load customers.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    fetchCustomers();
+  }, []);
+
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    const newCustomer = {
-      id: Date.now(),
-      ...form,
-      assignedTo: "",
-    };
+    try {
+      setError("");
 
-    const updated = [...customers, newCustomer];
+      await apiRequest("/customers", {
+        method: "POST",
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          propertyType: form.property,
+        }),
+      });
 
-    setCustomers(updated);
-    saveCustomers(updated);
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        property: "",
+      });
 
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      property: "",
-    });
-
-    setShowForm(false);
+      setShowForm(false);
+      await fetchCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to save customer.");
+    }
   }
 
   const filteredCustomers = customers.filter((customer) =>
@@ -64,6 +111,8 @@ function Customers() {
           Add Customer
         </button>
       </div>
+
+      {error && <p className="error-message">{error}</p>}
 
       {showForm && (
         <section className="content-card form-card">
@@ -137,6 +186,7 @@ function Customers() {
               >
                 Cancel
               </button>
+
               <button type="submit" className="primary-button">
                 Save Customer
               </button>
@@ -162,7 +212,9 @@ function Customers() {
           </div>
         </div>
 
-        {filteredCustomers.length === 0 ? (
+        {loading ? (
+          <p className="empty-state">Loading customers...</p>
+        ) : filteredCustomers.length === 0 ? (
           <p className="empty-state">No matching customers found.</p>
         ) : (
           <div className="table-wrapper">
@@ -192,8 +244,10 @@ function Customers() {
                         </div>
                       </div>
                     </td>
+
                     <td>{customer.phone}</td>
                     <td>{customer.property}</td>
+
                     <td>
                       <span
                         className={

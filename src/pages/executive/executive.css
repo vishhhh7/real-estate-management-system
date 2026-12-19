@@ -732,3 +732,24 @@ td {
 .logout-btn:hover {
   background: #b91c1c;
 }
+
+.executive-sidebar .inside-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  margin-top: auto;
+  color: #cbd5e1;
+  border-radius: 8px;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.executive-sidebar .inside-logout:hover {
+  color: white;
+  background: #2563eb;
+}

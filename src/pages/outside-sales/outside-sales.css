@@ -450,3 +450,90 @@
   font-size: 9px;
   letter-spacing: 1px;
 }
+/* Outside Sales Visit Evidence */
+
+.outside-selfie-section {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.outside-selfie-section h4,
+.outside-evidence-list h4 {
+  margin: 0;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.outside-selfie-section label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.outside-selfie-section input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.outside-selfie-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.outside-evidence-list {
+  margin-bottom: 20px;
+}
+
+.outside-evidence-list h4 {
+  margin-bottom: 14px;
+}
+
+.outside-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 180px));
+  gap: 14px;
+}
+
+.outside-evidence-item {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: white;
+}
+
+.outside-evidence-image {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #f1f5f9;
+}
+
+.outside-evidence-item p {
+  margin: 9px 10px 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.outside-evidence-item small {
+  display: block;
+  margin: 0 10px 10px;
+  color: #64748b;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.success-message {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}

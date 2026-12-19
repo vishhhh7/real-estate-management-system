@@ -1,48 +1,31 @@
-const dummyUsers = [
-  {
-    id: 1,
-    name: "Admin User",
-    email: "admin@gmail.com",
-    password: "admin123",
-    role: "admin",
-  },
-  {
-    id: 2,
-    name: "Executive User",
-    email: "executive@gmail.com",
-    password: "exec123",
-    role: "executive",
-  },
-  {
-    id: 3,
-    name: "Inside Sales User",
-    email: "inside@gmail.com",
-    password: "inside123",
-    role: "inside-sales",
-  },
-  {
-    id: 4,
-    name: "Outside Sales User",
-    email: "outside@gmail.com",
-    password: "outside123",
-    role: "outside-sales",
-  },
-];
+import { apiRequest } from "./api";
 
-export const loginUser = (email, password) => {
-  const user = dummyUsers.find(
-    (user) =>
-      user.email === email && user.password === password
-  );
+const ROLE_MAP = {
+  Admin: "admin",
+  Executive: "executive",
+  "Inside Sales": "inside-sales",
+  "Outside Sales": "outside-sales",
+};
 
-  if (!user) {
-    return null;
+export const loginUser = async (email, password) => {
+  const data = await apiRequest("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+
+  const role = ROLE_MAP[data.user?.role];
+
+  if (!data.token || !data.user || !role) {
+    throw new Error("Invalid login response from server.");
   }
 
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
+    token: data.token,
+    user: {
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email,
+      role,
+    },
   };
 };

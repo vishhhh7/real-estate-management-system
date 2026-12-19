@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
 import ProtectedRoute from "./ProtectedRoute";
@@ -36,10 +36,12 @@ function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="*" element={<Login />} />
+        {/* Landing Page - Redirect to Login */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* ADMIN ROUTES */}
+        {/* Login */}
+        <Route path="/login" element={<Login />} />
+
         {/* ADMIN ROUTES */}
         <Route element={<ProtectedRoute allowedRole="admin" />}>
           <Route path="/admin" element={<AdminDashboard />} />
@@ -75,6 +77,9 @@ function AppRoutes() {
             <Route path="profile" element={<OutsideSalesProfile />} />
           </Route>
         </Route>
+
+        {/* Invalid URLs - Redirect to Login */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );
