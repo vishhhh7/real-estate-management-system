@@ -67,7 +67,7 @@ function AdminDashboard() {
               apiRequest("/employees"),
               apiRequest("/customers"),
               apiRequest("/attendance/all"),
-              apiRequest("/recordings/all"),
+              apiRequest("/recordings/all").catch(() => ({ recordings: [] })),
             ]);
 
           if (isMounted) {
